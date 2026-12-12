@@ -3,73 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Floatcard</title>
-<meta name="description" content="Design business cards, wedding toppers and patches that 3D print onto mesh fabric, and export an STL."><meta name="claude:search" content="A design tool for 3D-printed cards and patches that float on mesh fabric. You pick a format, type text in different fonts, add a generated pattern, drag elements into place, check that every line is thick enough to print, and export an STL file. It looks like a clean maker workbench with a large live preview of the card on tulle mesh.">
+<title>Floatcard — print that floats</title>
+<meta name="description" content="Design business cards, wedding toppers and patches that 3D print onto mesh fabric, and export an STL.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Big+Shoulders+Display:wght@900&family=DM+Serif+Display&family=Inter:wght@400;500;600&family=Pacifico&family=Playfair+Display:wght@900&family=Poppins:wght@600;900&family=Rubik+Mono+One&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@700&family=Syne:wght@800&family=Unbounded:wght@900&family=Yatra+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Big+Shoulders+Display:wght@900&family=DM+Serif+Display&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Pacifico&family=Playfair+Display:wght@900&family=Poppins:wght@600;900&family=Rubik+Mono+One&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@700&family=Syne:wght@800&family=Unbounded:wght@900&family=Yatra+One&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--panel:light-dark(#f4f4f2,#1a1a1d);--ink:light-dark(#111113,#f1f1ee);--mute:light-dark(#62625f,#a2a29c);--line:light-dark(#dcdcd7,#2e2e33);--acc:#ff5a1f;--ok:#0d8a55;--bad:#d42a2a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ee,#0c0c0d);--panel:light-dark(#ebe8e2,#121214);--surf:light-dark(#fbfaf7,#18181b);
+--ink:light-dark(#151514,#eeece7);--mute:light-dark(#7a766f,#8e8b85);--line:light-dark(#dcd8d0,#26262a);
+--acc:#b8864b;--ok:light-dark(#2f7a52,#6cc196);--bad:light-dark(#b8342c,#e8776f);
+--serif:"Instrument Serif",Georgia,serif;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(18px,4vw,44px);pointer-events:none;mix-blend-mode:difference;color:#fff}
+.nav *{pointer-events:auto}
+.logo{font:400 22px/1 var(--serif);letter-spacing:.01em;text-decoration:none;color:inherit}
+.logo i{font-style:italic}
+.nav a.go{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+
+/* ---------- scroll intro ---------- */
+.intro{height:340vh;position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.hl{position:absolute;left:0;right:0;top:15vh;text-align:center;padding:0 20px}
+.hl h1{font:400 clamp(44px,8vw,112px)/.95 var(--serif);margin:14px 0 0;letter-spacing:-.01em}
+.hl h1 i{color:var(--acc)}
+.hl.b{opacity:0;top:9vh}
+@media (prefers-color-scheme:dark){.ly.top svg{filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.35)) drop-shadow(0 0 .7px rgba(255,255,255,.7))}}
+.scene{perspective:1700px;width:min(64vw,520px);aspect-ratio:85/55;margin-top:18vh}
+.c3d{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.ly{position:absolute;inset:0;border-radius:4.1%/6.4%}
+.ly.base{border:clamp(6px,1.6vw,13px) solid #1a1a1c;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.ly.mesh{inset:clamp(3px,.8vw,7px);border-radius:3%/4.6%;background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.0) 0 5px,rgba(120,116,108,.28) 5px 6px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 5px,rgba(120,116,108,.28) 5px 6px),#ecebe6;opacity:.96}
+.ly.top svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.35))}
+.tag{position:absolute;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap;opacity:0;display:flex;align-items:center;gap:10px}
+.tag b{font:italic 400 20px/1 var(--serif);letter-spacing:0;text-transform:none;color:var(--ink)}
+.tag::before{content:"";width:36px;height:1px;background:var(--line)}
+.cue{position:absolute;bottom:32px;left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.cue span{width:1px;height:46px;background:linear-gradient(var(--mute),transparent);animation:cue 2.2s var(--ease) infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.steps3{position:absolute;bottom:clamp(28px,7vh,64px);left:0;right:0;display:flex;justify-content:center;gap:clamp(18px,5vw,64px);padding:0 20px;opacity:0}
+.steps3 div{max-width:200px;font-size:12.5px;color:var(--mute)}
+.steps3 b{display:block;font:400 22px/1.1 var(--serif);color:var(--ink);margin-bottom:4px}
+@media(max-width:640px){.steps3{flex-direction:column;align-items:center;gap:10px;text-align:center}.steps3 div{max-width:none}.scene{width:80vw}.tag{display:none}}
+
+/* ---------- studio ---------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh;height:100svh;border-top:1px solid var(--line)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}}
+.stage{background:var(--panel);display:flex;flex-direction:column;padding:clamp(16px,3vw,40px);gap:14px;padding-top:clamp(64px,9vh,88px)}
+.stage .head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.stage h2{font:400 clamp(28px,3vw,40px)/1 var(--serif);margin:0}
+.stage h2 i{color:var(--acc)}
+#view{width:100%;flex:1;min-height:240px;display:block;touch-action:none;cursor:grab}
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:7px;letter-spacing:.02em}
+.chip::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--line)}
+.chip.ok{color:var(--ok)}.chip.ok::before{background:var(--ok)}
+.chip.bad{color:var(--bad)}.chip.bad::before{background:var(--bad)}
+.hint{font-size:12px;color:var(--mute);margin:0;max-width:62ch}
+
+aside{border-left:1px solid var(--line);display:flex;flex-direction:column;background:var(--surf);height:100%;overflow:hidden}
+@media(max-width:900px){aside{border-left:0;border-top:1px solid var(--line);height:auto}}
+.tabs{display:flex;gap:22px;padding:clamp(64px,9vh,88px) 26px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:0 0 12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid transparent;margin-bottom:-1px;cursor:pointer;min-height:36px;transition:color .2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.pane{padding:8px 26px 28px;overflow:auto;display:none;flex:1}.pane.on{display:block;animation:fade .35s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+label{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:20px 0 8px}
+label span{letter-spacing:0;text-transform:none;color:var(--ink);font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input[type=text],input[type=number],select{width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-size:15px;min-height:40px;transition:border-color .2s}
+input[type=text]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--ink)}
+select{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.2'/%3E%3C/svg%3E") right 2px center no-repeat;padding-right:18px;cursor:pointer}
+select option{background:var(--surf);color:var(--ink)}
+input[type=range]{width:100%;appearance:none;background:transparent;height:20px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);margin-top:-6px;border:0}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:0}
+input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-radius:999px;background:transparent;padding:3px;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:999px}
+input[type=color]::-moz-color-swatch{border:0;border-radius:999px}
+input[type=file]{font-size:12px;color:var(--mute);width:100%}
+input[type=file]::file-selector-button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;margin-right:10px;cursor:pointer;color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;padding:7px 6px;cursor:pointer;min-height:34px;font-size:13px;border-radius:999px;color:var(--mute);transition:background .25s,color .25s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card{border:0;border-bottom:1px solid var(--line);padding:6px 0 18px;margin:6px 0}
+.card .top{display:flex;gap:8px;align-items:center}
+.card .top input{flex:1}
+.card label{margin-top:14px}
+.ico{border:1px solid var(--line);background:transparent;border-radius:50%;width:36px;height:36px;min-width:36px;cursor:pointer;font-size:13px;color:var(--mute)}
+.ico:hover{color:var(--ink);border-color:var(--ink)}
+.chk{display:flex;justify-content:flex-start;align-items:center;gap:10px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink);margin:16px 0 0;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--ink)}
+.btn{width:100%;padding:13px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;min-height:46px;margin-top:22px;transition:opacity .2s,transform .2s var(--ease)}
+.btn:hover{opacity:.88}.btn:active{transform:scale(.98)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--ink);opacity:1}
+.steps{margin:14px 0 0;padding-left:18px;font-size:13px;color:var(--mute)}.steps li{margin:6px 0}
+.small{font-size:12px;color:var(--mute);margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<style>
-header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px clamp(14px,3vw,28px);border-bottom:1px solid var(--line)}
-header h1{font-size:26px}header h1 b{color:var(--acc)}
-header p{margin:0;color:var(--mute);font-size:14px;flex:1 1 260px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:calc(100vh - 62px)}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
-.stage{background:var(--panel);display:flex;flex-direction:column;padding:clamp(12px,2.5vw,28px);gap:12px}
-#view{width:100%;flex:1;min-height:240px;display:block;touch-action:none;cursor:grab;border-radius:10px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600}
-.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}
-.hint{font-size:13px;color:var(--mute);margin:0}
-</style>
-<header>
-  <h1>Float<b>card</b></h1>
-  <p>Design cards and patches that print onto mesh. Drag text in the preview, then export an STL.</p>
-</header>
-<div class="app">
-<section class="stage">
-  <canvas id="view" aria-label="Card preview"></canvas>
-  <div class="bar" id="status"></div>
-  <p class="hint">Red marks parts too thin to print with your nozzle. Orange marks gaps too narrow to stay open. Sample text, so change it to yours.</p>
+<nav class="nav"><a class="logo" href="#top">Float<i>card</i></a><a class="go" href="#studio">Open the studio</a></nav>
+
+<section class="intro" id="top">
+  <div class="pin">
+    <div class="hl a"><div class="eyebrow">3D printing · mesh fabric</div><h1>Print that <i>floats.</i></h1></div>
+    <div class="hl b"><div class="eyebrow">Cards · toppers · patches</div><h1>Now design <i>yours.</i></h1></div>
+    <div class="scene"><div class="c3d">
+      <div class="ly base"></div>
+      <div class="ly mesh"></div>
+      <div class="ly top"><svg viewBox="0 0 85 55" aria-hidden="true">
+        <defs><pattern id="hx" width="6" height="10.392" patternUnits="userSpaceOnUse" patternTransform="scale(1.15)"><path d="M3 0l3 1.732v3.464L3 6.928 0 5.196V1.732zM3 6.928v3.464M0 1.732L-3 0M6 1.732L9 0" fill="none" stroke="#1a1a1c" stroke-width=".85"/></pattern>
+        <linearGradient id="fd" x1="0" x2="1"><stop offset=".0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/></linearGradient><mask id="mk"><rect x="57" y="3" width="25" height="49" fill="url(#fd)"/></mask></defs>
+        <rect x="57" y="3" width="25" height="49" fill="url(#hx)" mask="url(#mk)"/>
+        <text x="7" y="24" font-family="Unbounded" font-weight="900" font-size="6.4" fill="#1a1a1c">YOUR NAME</text>
+        <text x="7" y="34" font-family="Poppins" font-weight="900" font-size="4.2" letter-spacing=".3" fill="#1a1a1c">DESIGNER . MAKER</text>
+        <text x="7" y="47.5" font-family="Poppins" font-weight="900" font-size="4.6" fill="#b8864b">yourstudio.com</text>
+      </svg></div>
+    </div></div>
+    <div class="tag t1"><b>01</b>Frame prints first</div>
+    <div class="tag t2"><b>02</b>Pause, lay the mesh</div>
+    <div class="tag t3"><b>03</b>The rest prints through it</div>
+    <div class="steps3"><div><b>Pick a format</b>Business card, wedding topper, round tag or T-shirt patch.</div><div><b>Set the type</b>Fifteen fonts, generated patterns, drag to place.</div><div><b>Export the STL</b>The app checks every line is thick enough to print.</div></div>
+    <div class="cue"><span class="eyebrow">Scroll</span><span></span></div>
+  </div>
 </section>
-<style>
-aside{border-left:1px solid var(--line);display:flex;flex-direction:column;max-height:calc(100vh - 62px);position:sticky;top:0}
-@media(max-width:900px){aside{border-left:0;border-top:1px solid var(--line);max-height:none;position:static}}
-.tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;padding:12px 4px;border:0;background:none;font-weight:600;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
-.tabs button[aria-selected=true]{border-color:var(--acc)}
-.pane{padding:16px 18px;overflow:auto;display:none;flex:1}.pane.on{display:block}
-label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-input[type=text],input[type=number],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;min-height:42px}
-input[type=range]{width:100%;accent-color:var(--acc)}
-input[type=color]{width:100%;height:42px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:3px}
-.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{flex:1;border:0;background:var(--bg);padding:9px 6px;font-weight:600;cursor:pointer;min-height:42px;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:12px 0;background:var(--bg)}
-.card .top{display:flex;gap:8px;align-items:center}
-.card .top input{flex:1}
-.ico{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-width:42px;min-height:42px;cursor:pointer;font-weight:700}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:10px 0 0}
-.chk input{width:20px;height:20px;accent-color:var(--acc)}
-.btn{width:100%;padding:13px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;cursor:pointer;min-height:48px;margin-top:14px}
-.btn.alt{background:var(--ink);color:var(--bg)}
-.steps{margin:10px 0 0;padding-left:20px;font-size:14px}.steps li{margin:4px 0}
-.small{font-size:12.5px;color:var(--mute);margin:6px 0 0}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-[hidden]{display:none!important}
-</style>
+
+<main class="app" id="studio">
+<section class="stage">
+  <div class="head"><h2>The <i>studio</i></h2><div class="bar" id="status"></div></div>
+  <canvas id="view" aria-label="Card preview"></canvas>
+  <p class="hint">Drag the text to move it. Red marks parts too thin for your nozzle; orange marks gaps too narrow to stay open.</p>
+</section>
 <aside>
   <div class="tabs" role="tablist">
     <button role="tab" data-t="fmt" aria-selected="true">Format</button>
@@ -146,8 +225,37 @@ input[type=color]{width:100%;height:42px;border:1px solid var(--line);border-rad
     <p class="small" id="exNote"></p>
   </div>
 </aside>
-</div>
-
+</main>
+<style>.t1{left:clamp(16px,7vw,110px);top:66%}.t2{right:clamp(16px,7vw,110px);top:50%}.t3{left:clamp(16px,7vw,110px);top:34%}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(()=>{
+  if(!window.gsap||!window.ScrollTrigger)return;
+  gsap.registerPlugin(ScrollTrigger);
+  const mm=gsap.matchMedia();
+  mm.add("(prefers-reduced-motion: no-preference)",()=>{
+    gsap.set('.c3d',{rotateX:0,rotateZ:0});
+    const tl=gsap.timeline({defaults:{ease:'power2.inOut'},scrollTrigger:{trigger:'.intro',start:'top top',end:'bottom bottom',scrub:.8}});
+    tl.to('.cue',{opacity:0,duration:.3},0)
+      .to('.hl.a',{opacity:0,y:-30,duration:.6},.1)
+      .to('.scene',{marginTop:'6vh',duration:1},.1)
+      .to('.c3d',{rotateX:52,rotateZ:-26,scale:.95,duration:1.2},.1)
+      .to('.ly.base',{z:-60,duration:1.2},.3)
+      .to('.ly.top',{z:70,duration:1.2},.3)
+      .to('.t1',{opacity:1,duration:.4},.9).to('.t2',{opacity:1,duration:.4},1.25).to('.t3',{opacity:1,duration:.4},1.6)
+      .to({},{duration:.5})
+      .to('.tag',{opacity:0,duration:.4},2.5)
+      .to('.ly.base,.ly.top',{z:0,duration:1},2.6)
+      .to('.c3d',{rotateX:0,rotateZ:0,scale:1,duration:1},2.6)
+      .to('.scene',{marginTop:'8vh',duration:1},2.6)
+      .fromTo('.hl.b',{opacity:0,y:30},{opacity:1,y:0,duration:.7},3.1)
+      .to('.steps3',{opacity:1,duration:.6},3.3)
+      .to({},{duration:.4});
+  });
+  mm.add("(prefers-reduced-motion: reduce)",()=>{gsap.set('.hl.b,.steps3',{opacity:1});gsap.set('.hl.a,.cue',{opacity:0})});
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/earcut@2.2.4/dist/earcut.min.js"></script>
 <script>
@@ -291,7 +399,7 @@ function render(){
     c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=k*0.5;c.shadowOffsetX=k*0.25;c.shadowOffsetY=k*0.35;c.drawImage(t,0,0,S.W*k,S.H*k);c.restore();
     const hl=tmp(t.width,t.height),hx=hl.getContext('2d');hx.drawImage(l.canvas,0,0);hx.globalCompositeOperation='destination-out';hx.drawImage(l.canvas,kk*0.12,kk*0.12);hx.globalCompositeOperation='source-in';hx.fillStyle=shade(col,0.22);hx.fillRect(0,0,hl.width,hl.height);c.drawImage(hl,0,0,S.W*k,S.H*k)}
   if(last){const o=tmp(last.w,last.h),ox=o.getContext('2d'),im=ox.createImageData(last.w,last.h);for(let i=0;i<last.thin.keep.length;i++){if(last.thin.keep[i]){im.data[i*4]=230;im.data[i*4+1]=30;im.data[i*4+2]=30;im.data[i*4+3]=230}else if(last.gap.keep[i]){im.data[i*4]=255;im.data[i*4+1]=150;im.data[i*4+2]=0;im.data[i*4+3]=220}}ox.putImageData(im,0,0);c.drawImage(o,0,0,S.W*k,S.H*k)}
-  if(sel>=0&&S.lines[sel]){const L2=S.lines[sel],b=lineBox(L2);c.save();c.translate(L2.x*k,L2.y*k);c.rotate(L2.rot*Math.PI/180);c.strokeStyle='#ff5a1f';c.setLineDash([5,4]);c.lineWidth=1.5;c.strokeRect((b.x0-0.8)*k,(b.y0-0.8)*k,(b.x1-b.x0+1.6)*k,(b.y1-b.y0+1.6)*k);c.restore()}
+  if(sel>=0&&S.lines[sel]){const L2=S.lines[sel],b=lineBox(L2);c.save();c.translate(L2.x*k,L2.y*k);c.rotate(L2.rot*Math.PI/180);c.strokeStyle='#b8864b';c.setLineDash([5,4]);c.lineWidth=1.5;c.strokeRect((b.x0-0.8)*k,(b.y0-0.8)*k,(b.x1-b.x0+1.6)*k,(b.y1-b.y0+1.6)*k);c.restore()}
   c.restore();
 }
 function status(){
@@ -318,7 +426,7 @@ const fontOpts=sel=>FONTS.concat(customFonts).map(([f,w])=>{const v=f+'|'+w;retu
 let customFonts=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function buildLines(focus){
-  $('#lines').innerHTML=S.lines.map((L,i)=>`<div class="card" data-i="${i}" ${i===focus?'style="border-color:var(--acc)"':''}>
+  $('#lines').innerHTML=S.lines.map((L,i)=>`<div class="card" data-i="${i}" ${i===focus?'style="border-color:var(--ink)"':''}>
    <div class="top"><input type="text" data-k="t" value="${esc(L.t)}" aria-label="Line ${i+1} text"><button class="ico" data-a="del" aria-label="Remove line">×</button></div>
    <label>Font</label><select data-k="f">${fontOpts(L.f)}</select>
    <div class="row"><div><label>Size ${L.s.toFixed(1)} mm</label><input type="range" data-k="s" min="2" max="40" step="0.1" value="${L.s}"></div>
