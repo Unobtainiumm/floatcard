@@ -213,6 +213,8 @@ input[type=file]::file-selector-button{border:1px solid var(--line);background:t
       <option value="waves">Waves</option><option value="pipes">Pipes</option><option value="topo">Topographic</option>
       <option value="ripple">Ripple rings</option><option value="web">Low-poly web</option><option value="slots">Slots</option>
       <option value="lattice">Lattice</option><option value="stripes">Diagonal stripes</option>
+      <option value="scales">Dragon scales</option><option value="coral">Coral (reaction-diffusion)</option><option value="voronoi">Voronoi cells</option><option value="leaves">Leaves</option>
+      <option value="cubes">Isometric cubes</option><option value="chevron">Chevron</option><option value="flow">Flow lines</option><option value="maze">Maze</option>
     </select>
     <label for="pzone">Where</label>
     <select id="pzone">
@@ -317,6 +319,7 @@ function zoneRect(){
   if(z==='right')return [W*0.55,i,W-i,H-i]; if(z==='left')return [i,i,W*0.45,H-i];
   if(z==='top')return [i,i,W-i,H*0.42]; if(z==='bottom')return [i,H*0.58,W-i,H-i]; return [i,i,W-i,H-i];
 }
+const rdCache=new Map();
 function drawPattern(c,k){
   const P=S.pat; if(P.type==='none')return;
   const [x0,y0,x1,y1]=zoneRect(), s=P.size, lw=Math.max(P.lw,minW())*k, R=rng(P.seed);
@@ -337,6 +340,27 @@ function drawPattern(c,k){
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=i*g/s,y=j*g/s;v[j*nx+i]=Math.sin(x*0.55+ph[0])+Math.cos(y*0.6+ph[1])+0.7*Math.sin((x+y)*0.4+ph[2])+0.5*Math.cos((x-y)*0.7+ph[3])}
     const th=d3.range(-2.6,2.7,0.42),cs=d3.contours().size([nx,ny]).thresholds(th)(v);
     for(const m of cs)for(const poly of m.coordinates)for(const ring of poly){c.beginPath();ring.forEach(([a,b],q)=>{const X=(x0-g+a*g)*k,Y=(y0-g+b*g)*k;q?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke()}}
+  const ctxP={moveTo:(a,b)=>c.moveTo(a*k,b*k),lineTo:(a,b)=>c.lineTo(a*k,b*k),closePath:()=>c.closePath()};
+  if(P.type==='scales'){const r=s*0.9,cx=(x0+x1)/2,cy=(y0+y1)/2,D=Math.hypot(x1-x0,y1-y0)/2+2*r;c.translate(cx*k,cy*k);c.rotate(-0.52);c.translate(-cx*k,-cy*k);
+    for(let j=0,y=cy-D;y<cy+D;y+=r,j++)for(let x=cx-D+(j%2?r:0);x<cx+D;x+=2*r){c.beginPath();c.arc(x*k,y*k,r*k,0,Math.PI);c.stroke();c.beginPath();c.arc(x*k,y*k,r*0.5*k,0.3,Math.PI-0.3);c.stroke()}}
+  if(P.type==='cubes'){const r=s/2,dx=r*Math.sqrt(3),dy=1.5*r;
+    for(let j=0,y=y0-r;y<y1+r;y+=dy,j++)for(let x=x0-dx+(j%2?dx/2:0);x<x1+dx;x+=dx){c.beginPath();for(let q=0;q<6;q++){const a=Math.PI/3*q+Math.PI/6;c.lineTo((x+r*Math.cos(a))*k,(y+r*Math.sin(a))*k)}c.closePath();for(const q of[1,3,5]){const a=Math.PI/3*q+Math.PI/6;c.moveTo(x*k,y*k);c.lineTo((x+r*Math.cos(a))*k,(y+r*Math.sin(a))*k)}c.stroke()}}
+  if(P.type==='chevron'){const p=s*0.55,a=p*0.6;for(let y=y0-a;y<y1+a;y+=p){c.beginPath();let q=0;for(let x=x0-p;x<x1+p;x+=p,q++)c.lineTo(x*k,(y+(q%2?a:-a)/2)*k);c.stroke()}}
+  if(P.type==='flow'){const p=Math.max(s*0.42,minW()+minGap()+0.15),A=s*0.55,ph=R()*6,ph2=R()*6;for(let b=y0-2*A;b<y1+2*A;b+=p){c.beginPath();for(let x=x0-1;x<=x1+1;x+=0.4){const y=b+A*Math.sin(x/(s*1.3)+ph)+A*0.45*Math.sin(x/(s*0.55)+ph2+b*0.015);x===x0-1?c.moveTo(x*k,y*k):c.lineTo(x*k,y*k)}c.stroke()}}
+  if(P.type==='leaves'){const p=s*1.9;for(let j=0,y=y0;y<y1+p;y+=p*0.62,j++)for(let x=x0+(j%2?p/2:0);x<x1+p;x+=p){const a=(j%2?0.6:-0.6)+(R()-0.5)*0.25,l=p*0.42,w=l*0.42;c.save();c.translate(x*k,y*k);c.rotate(a);
+      c.beginPath();c.moveTo(0,-l*k);c.quadraticCurveTo(w*2*k,0,0,l*k);c.quadraticCurveTo(-w*2*k,0,0,-l*k);c.fill();c.beginPath();c.moveTo(0,l*k);c.lineTo(0,l*1.3*k);c.stroke();c.save();c.globalCompositeOperation='destination-out';c.lineWidth=(minGap()+0.25)*k;c.beginPath();c.moveTo(0,-l*0.62*k);c.lineTo(0,l*0.7*k);c.stroke();c.restore();c.restore()}}
+  if(P.type==='voronoi'){const p=s*0.85,pts=[];for(let y=y0-p;y<y1+p;y+=p)for(let x=x0-p;x<x1+p;x+=p)pts.push([x+(R()-0.5)*p*0.8,y+(R()-0.5)*p*0.8]);
+    const vo=d3.Delaunay.from(pts).voronoi([x0-1,y0-1,x1+1,y1+1]);c.beginPath();vo.render(ctxP);c.stroke()}
+  if(P.type==='maze'){const g=Math.max(s*0.5,minW()+minGap()+0.3),nx=Math.ceil((x1-x0)/g),ny=Math.ceil((y1-y0)/g),seen=new Uint8Array(nx*ny),E=new Set(),st=[[Math.floor(R()*nx),Math.floor(R()*ny)]];seen[st[0][1]*nx+st[0][0]]=1;
+    while(st.length){const[i,j]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[i+a,j+b]).filter(([a,b])=>a>=0&&b>=0&&a<nx&&b<ny&&!seen[b*nx+a]);if(!nb.length){st.pop();continue}const[a,b]=nb[Math.floor(R()*nb.length)];seen[b*nx+a]=1;E.add([Math.min(i,a),Math.min(j,b),a!==i?'h':'v'].join());st.push([a,b])}
+    c.beginPath();for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const X=x0+i*g,Y=y0+j*g;if(i<nx-1&&!E.has([i,j,'h'].join())){c.moveTo((X+g)*k,Y*k);c.lineTo((X+g)*k,(Y+g)*k)}if(j<ny-1&&!E.has([i,j,'v'].join())){c.moveTo(X*k,(Y+g)*k);c.lineTo((X+g)*k,(Y+g)*k)}}c.stroke()}
+  if(P.type==='coral'){const g=s/22,nx=Math.ceil((x1-x0)/g)+2,ny=Math.ceil((y1-y0)/g)+2,key=[nx,ny,P.seed].join();let V=rdCache.get(key);
+    if(!V){let U=new Float32Array(nx*ny).fill(1);V=new Float32Array(nx*ny);for(let q=0;q<Math.max(6,nx*ny/350);q++){const cx=1+Math.floor(R()*(nx-2)),cy=1+Math.floor(R()*(ny-2));for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const ii=Math.min(ny-1,Math.max(0,cy+b))*nx+Math.min(nx-1,Math.max(0,cx+a));V[ii]=0.5;U[ii]=0.5}}
+      let U2=new Float32Array(nx*ny),V2=new Float32Array(nx*ny);const F=0.0545,Kk=0.062;
+      for(let it=0;it<3200;it++){for(let y=0;y<ny;y++){const ym=(y?y-1:ny-1)*nx,yp=(y<ny-1?y+1:0)*nx,yy=y*nx;for(let x=0;x<nx;x++){const xm=x?x-1:nx-1,xp=x<nx-1?x+1:0,i=yy+x,u=U[i],v=V[i],uvv=u*v*v,
+        lu=U[ym+x]+U[yp+x]+U[yy+xm]+U[yy+xp]-4*u,lv=V[ym+x]+V[yp+x]+V[yy+xm]+V[yy+xp]-4*v;U2[i]=u+(0.2097*lu-uvv+F*(1-u));V2[i]=v+(0.105*lv+uvv-(F+Kk)*v)}}[U,U2]=[U2,U];[V,V2]=[V2,V]}
+      rdCache.set(key,V);if(rdCache.size>6)rdCache.delete(rdCache.keys().next().value)}
+    const cs=d3.contours().size([nx,ny]).smooth(true).thresholds([0.22])(Array.from(V));c.beginPath();for(const m of cs)for(const poly of m.coordinates)for(const ring of poly)ring.forEach(([a,b],q)=>{const X=(x0-g+a*g)*k,Y=(y0-g+b*g)*k;q?c.lineTo(X,Y):c.moveTo(X,Y)});c.fill('evenodd')}
   c.restore();
   if(P.clr>0||true){c.save();c.globalCompositeOperation='destination-out';for(const L2 of S.lines)if(L2.t.trim())drawLine(c,k,L2,Math.max(P.clr,0.01));c.restore()}
 }
