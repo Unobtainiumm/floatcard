@@ -87,6 +87,7 @@ input[type=text],input[type=number],select{width:100%;padding:8px 0;border:0;bor
 input[type=text]:focus,input[type=number]:focus,select:focus{outline:none;border-color:var(--ink)}
 select{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.2'/%3E%3C/svg%3E") right 2px center no-repeat;padding-right:18px;cursor:pointer}
 select option{background:var(--surf);color:var(--ink)}
+input[type=range]:disabled{opacity:.3;cursor:not-allowed}
 input[type=range]{width:100%;appearance:none;background:transparent;height:20px;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
 input[type=range]::-moz-range-track{height:1px;background:var(--line)}
@@ -332,7 +333,7 @@ function zoneRect(){
   if(z==='top')return [i,i,W-i,H*0.42]; if(z==='bottom')return [i,H*0.58,W-i,H-i]; return [i,i,W-i,H-i];
 }
 /* ---------- extra patterns ---------- */
-const BORDER=new Set(['rope','laurel','scallop']);
+const BORDER=new Set(['rope','laurel','scallop']),NOLW=new Set(['dots','terrazzo','hlines','qr','monogram','svg']);
 let pImg=null,pImgId=0;
 /* sample the card outline, inset by i mm, as points every ~0.25 mm */
 function insetPoly(i){
@@ -456,7 +457,7 @@ EXTRA.scallop=o=>{const{c,k,s,lw}=X(o),b=Math.max(s*0.4,1.8),W2=walker(insetPoly
 
 /* ===== special ===== */
 EXTRA.qr=o=>{const{c,k,x0,y0,x1,y1}=X(o);if(!window.qrcode)return;const q=qrcode(0,'M');q.addData((o.P.text||'').trim()||'https://floatcard.netlify.app');q.make();
-  const n=q.getModuleCount(),side=Math.min(x1-x0,y1-y0),m=side/n,ox=(x0+x1)/2-side/2,oy=(y0+y1)/2-side/2;
+  const n=q.getModuleCount(),side=Math.min(x1-x0,y1-y0,o.s*5),m=side/n,ox=(x0+x1)/2-side/2,oy=(y0+y1)/2-side/2;
   for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))c.fillRect((ox+cc*m)*k-0.5,(oy+r*m)*k-0.5,m*k+1,m*k+1)};
 EXTRA.monogram=o=>{const{c,k,x0,y0,x1,y1,s,P}=X(o),t=(P.text||'').trim()||(S.lines[0]?.t||'AB').split(/\s+/).map(w=>w[0]||'').join('').slice(0,3)||'AB',L0=S.lines[0]||{f:'Poppins|900'},sz=s*1.05;
   c.font=fontOf({...L0,s:sz,t},k);c.textAlign='center';c.textBaseline='middle';const w=c.measureText(t).width/k+sz*0.7,hh=sz*1.25;
@@ -509,7 +510,7 @@ function drawPattern(c,k){
       for(let it=0;it<3200;it++){for(let y=0;y<ny;y++){const ym=(y?y-1:ny-1)*nx,yp=(y<ny-1?y+1:0)*nx,yy=y*nx;for(let x=0;x<nx;x++){const xm=x?x-1:nx-1,xp=x<nx-1?x+1:0,i=yy+x,u=U[i],v=V[i],uvv=u*v*v,
         lu=U[ym+x]+U[yp+x]+U[yy+xm]+U[yy+xp]-4*u,lv=V[ym+x]+V[yp+x]+V[yy+xm]+V[yy+xp]-4*v;U2[i]=u+(0.2097*lu-uvv+F*(1-u));V2[i]=v+(0.105*lv+uvv-(F+Kk)*v)}}[U,U2]=[U2,U];[V,V2]=[V2,V]}
       rdCache.set(key,V);if(rdCache.size>6)rdCache.delete(rdCache.keys().next().value)}
-    const cs=d3.contours().size([nx,ny]).smooth(true).thresholds([0.22])(Array.from(V));c.beginPath();for(const m of cs)for(const poly of m.coordinates)for(const ring of poly)ring.forEach(([a,b],q)=>{const X=(x0-g+a*g)*k,Y=(y0-g+b*g)*k;q?c.lineTo(X,Y):c.moveTo(X,Y)});c.fill('evenodd')}
+    const cs=d3.contours().size([nx,ny]).smooth(true).thresholds([Math.min(0.34,Math.max(0.08,0.3-(P.lw-0.6)*0.11))])(Array.from(V));c.beginPath();for(const m of cs)for(const poly of m.coordinates)for(const ring of poly)ring.forEach(([a,b],q)=>{const X=(x0-g+a*g)*k,Y=(y0-g+b*g)*k;q?c.lineTo(X,Y):c.moveTo(X,Y)});c.fill('evenodd')}
   if(EXTRA[P.type]){c.save();EXTRA[P.type]({c,k,x0,y0,x1,y1,s,lw,R,P});c.restore()}
   c.restore();
   if(P.clr>0||true){c.save();c.globalCompositeOperation='destination-out';for(const L2 of S.lines)if(L2.t.trim())drawLine(c,k,L2,Math.max(P.clr,0.01));c.restore()}
@@ -635,15 +636,15 @@ $('#fontUp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const nam
 function loadFont(v){const[f,w]=v.split('|');return document.fonts.load(`${w} 40px "${f}"`).then(()=>openCache.clear()).catch(()=>{})}
 document.fonts.addEventListener('loadingdone',()=>{openCache.clear();refresh()});
 
-function patUI(){const P=S.pat,t=P.type;$('#ptextRow').hidden=!(t==='qr'||t==='monogram');$('#ptextLbl').textContent=t==='qr'?'Link for the QR code':'Initials';$('#ptext').placeholder=t==='qr'?'https://instagram.com/yourname':'From the first text line';if(document.activeElement!==$('#ptext'))$('#ptext').value=P.text||'';$('#pimgRow').hidden=t!=='svg';$('#pzone').disabled=BORDER.has(t);$('#pnote').hidden=!(BORDER.has(t)||t==='qr');$('#pnote').textContent=BORDER.has(t)?'Borders always run around the edge of the card.':'Test-scan the QR on your phone before you print. Make it at least 25 mm wide.'}
+function patUI(){const P=S.pat,t=P.type;$('#plw').disabled=NOLW.has(t);$('#plv').textContent=NOLW.has(t)?'not used by this pattern':P.lw.toFixed(2)+' mm';$('#psize').previousElementSibling.firstChild.textContent=t==='qr'?'Size ':'Scale ';{const z=zoneRect(),q=Math.min(z[2]-z[0],z[3]-z[1],P.size*5);$('#psv').textContent=t==='qr'?Math.round(q)+' mm'+(q<P.size*5-0.5?' (largest that fits here)':''):P.size+' mm'}$('#ptextRow').hidden=!(t==='qr'||t==='monogram');$('#ptextLbl').textContent=t==='qr'?'Link for the QR code':'Initials';$('#ptext').placeholder=t==='qr'?'https://instagram.com/yourname':'From the first text line';if(document.activeElement!==$('#ptext'))$('#ptext').value=P.text||'';$('#pimgRow').hidden=t!=='svg';$('#pzone').disabled=BORDER.has(t);$('#pnote').hidden=!(BORDER.has(t)||t==='qr');$('#pnote').textContent=BORDER.has(t)?'Borders always run around the edge of the card.':'Test-scan the QR on your phone before you print. Make it at least 25 mm wide.'}
 function bindFmt(){
   $('#fmt').value=S.fmt;$('#customRow').hidden=S.fmt!=='custom';$('#cw').value=S.W;$('#ch').value=S.H;$('#cr').value=S.R;
   $$('#style button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.style));
   $('#styleNote').textContent=S.style==='float'?'A frame holds the mesh, and the text and pattern float on it.':'The card is solid. Text and pattern are cut out, and loose pieces such as letter centres float on the mesh.';
   $('#fw').value=S.fw;$('#fwv').textContent=S.fw.toFixed(1)+' mm';$('#facc').checked=S.facc;
   $('#cfab').value=S.fab;$('#cfil').value=S.fil;$('#cacc').value=S.acc;
-  const P=S.pat;$('#ptype').value=P.type;patUI();$('#pzone').value=P.zone;$('#psize').value=P.size;$('#psv').textContent=P.size+' mm';
-  $('#plw').value=P.lw;$('#plv').textContent=P.lw.toFixed(2)+' mm';$('#pclr').value=P.clr;$('#pcv').textContent=P.clr.toFixed(1)+' mm';
+  const P=S.pat;$('#ptype').value=P.type;$('#pzone').value=P.zone;$('#psize').value=P.size;$('#psv').textContent=P.size+' mm';
+  $('#plw').value=P.lw;$('#plv').textContent=P.lw.toFixed(2)+' mm';$('#pclr').value=P.clr;$('#pcv').textContent=P.clr.toFixed(1)+' mm';patUI();
   $$('#noz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.noz));
   $('#nozNote').textContent=`Thinnest line: ${minW().toFixed(1)} mm. Narrowest gap: ${minGap().toFixed(1)} mm.`;
   $('#hf').value=S.hf;$('#hc').value=S.hc;
@@ -657,7 +658,7 @@ $('#fw').oninput=e=>{S.fw=+e.target.value;$('#fwv').textContent=S.fw.toFixed(1)+
 $('#facc').onchange=e=>{S.facc=e.target.checked;refresh()};
 $('#cfab').oninput=e=>{S.fab=e.target.value;refresh(false)};$('#cfil').oninput=e=>{S.fil=e.target.value;refresh(false)};$('#cacc').oninput=e=>{S.acc=e.target.value;refresh(false)};
 $('#ptype').onchange=e=>{S.pat.type=e.target.value;patUI();refresh()};$('#pzone').onchange=e=>{S.pat.zone=e.target.value;refresh()};
-$('#psize').oninput=e=>{S.pat.size=+e.target.value;$('#psv').textContent=S.pat.size+' mm';refresh()};
+$('#psize').oninput=e=>{S.pat.size=+e.target.value;patUI();refresh()};
 $('#plw').oninput=e=>{S.pat.lw=+e.target.value;$('#plv').textContent=S.pat.lw.toFixed(2)+' mm'+(S.pat.lw<minW()?` (prints at ${minW().toFixed(1)})`:'');refresh()};
 $('#pclr').oninput=e=>{S.pat.clr=+e.target.value;$('#pcv').textContent=S.pat.clr.toFixed(1)+' mm';refresh()};
 $('#ptext').oninput=e=>{S.pat.text=e.target.value;refresh()};
