@@ -635,13 +635,14 @@ $('#fontUp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const nam
 function loadFont(v){const[f,w]=v.split('|');return document.fonts.load(`${w} 40px "${f}"`).then(()=>openCache.clear()).catch(()=>{})}
 document.fonts.addEventListener('loadingdone',()=>{openCache.clear();refresh()});
 
+function patUI(){const P=S.pat,t=P.type;$('#ptextRow').hidden=!(t==='qr'||t==='monogram');$('#ptextLbl').textContent=t==='qr'?'Link for the QR code':'Initials';$('#ptext').placeholder=t==='qr'?'https://instagram.com/yourname':'From the first text line';if(document.activeElement!==$('#ptext'))$('#ptext').value=P.text||'';$('#pimgRow').hidden=t!=='svg';$('#pzone').disabled=BORDER.has(t);$('#pnote').hidden=!(BORDER.has(t)||t==='qr');$('#pnote').textContent=BORDER.has(t)?'Borders always run around the edge of the card.':'Test-scan the QR on your phone before you print. Make it at least 25 mm wide.'}
 function bindFmt(){
   $('#fmt').value=S.fmt;$('#customRow').hidden=S.fmt!=='custom';$('#cw').value=S.W;$('#ch').value=S.H;$('#cr').value=S.R;
   $$('#style button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.style));
   $('#styleNote').textContent=S.style==='float'?'A frame holds the mesh, and the text and pattern float on it.':'The card is solid. Text and pattern are cut out, and loose pieces such as letter centres float on the mesh.';
   $('#fw').value=S.fw;$('#fwv').textContent=S.fw.toFixed(1)+' mm';$('#facc').checked=S.facc;
   $('#cfab').value=S.fab;$('#cfil').value=S.fil;$('#cacc').value=S.acc;
-  const P=S.pat;$('#ptype').value=P.type;{const t=P.type;$('#ptextRow').hidden=!(t==='qr'||t==='monogram');$('#ptextLbl').textContent=t==='qr'?'Link for the QR code':'Initials';$('#ptext').placeholder=t==='qr'?'https://instagram.com/yourname':'From the first text line';if(document.activeElement!==$('#ptext'))$('#ptext').value=P.text||'';$('#pimgRow').hidden=t!=='svg';$('#pzone').disabled=BORDER.has(t);$('#pnote').hidden=!(BORDER.has(t)||t==='qr');$('#pnote').textContent=BORDER.has(t)?'Borders always run around the edge of the card.':'Test-scan the QR on your phone before you print. Make it at least 25 mm wide.'}$('#pzone').value=P.zone;$('#psize').value=P.size;$('#psv').textContent=P.size+' mm';
+  const P=S.pat;$('#ptype').value=P.type;patUI();$('#pzone').value=P.zone;$('#psize').value=P.size;$('#psv').textContent=P.size+' mm';
   $('#plw').value=P.lw;$('#plv').textContent=P.lw.toFixed(2)+' mm';$('#pclr').value=P.clr;$('#pcv').textContent=P.clr.toFixed(1)+' mm';
   $$('#noz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.noz));
   $('#nozNote').textContent=`Thinnest line: ${minW().toFixed(1)} mm. Narrowest gap: ${minGap().toFixed(1)} mm.`;
@@ -655,7 +656,7 @@ $('#style').onclick=e=>{if(!e.target.dataset.v)return;S.style=e.target.dataset.v
 $('#fw').oninput=e=>{S.fw=+e.target.value;$('#fwv').textContent=S.fw.toFixed(1)+' mm';refresh()};
 $('#facc').onchange=e=>{S.facc=e.target.checked;refresh()};
 $('#cfab').oninput=e=>{S.fab=e.target.value;refresh(false)};$('#cfil').oninput=e=>{S.fil=e.target.value;refresh(false)};$('#cacc').oninput=e=>{S.acc=e.target.value;refresh(false)};
-$('#ptype').onchange=e=>{S.pat.type=e.target.value;refresh()};$('#pzone').onchange=e=>{S.pat.zone=e.target.value;refresh()};
+$('#ptype').onchange=e=>{S.pat.type=e.target.value;patUI();refresh()};$('#pzone').onchange=e=>{S.pat.zone=e.target.value;refresh()};
 $('#psize').oninput=e=>{S.pat.size=+e.target.value;$('#psv').textContent=S.pat.size+' mm';refresh()};
 $('#plw').oninput=e=>{S.pat.lw=+e.target.value;$('#plv').textContent=S.pat.lw.toFixed(2)+' mm'+(S.pat.lw<minW()?` (prints at ${minW().toFixed(1)})`:'');refresh()};
 $('#pclr').oninput=e=>{S.pat.clr=+e.target.value;$('#pcv').textContent=S.pat.clr.toFixed(1)+' mm';refresh()};
